@@ -1,4 +1,4 @@
-# Dancha Industry Co., LTD 官网（静态版）
+# dcdctop 官网（Dancha Industry Co., LTD，静态版）
 
 纯静态页面，参考 afloral.com 的版式结构。双击 `index.html` 即可打开，无需构建。
 

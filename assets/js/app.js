@@ -1,7 +1,10 @@
-/* Dancha Industry Co., LTD —— 全站公共脚本：头尾渲染、商品卡片、购物车、各页面渲染 */
+/* dcdctop（Dancha Industry Co., LTD）—— 全站公共脚本：头尾渲染、商品卡片、购物车、各页面渲染 */
 (function () {
   const D = window.SITE_DATA;
-  const BRAND = 'Dancha Industry Co., LTD';
+  const SITE = 'dcdctop';                      // 网站对外名称
+  const COMPANY = 'Dancha Industry Co., LTD';  // 公司主体（版权、关于、联系）
+  // Logo：图形标 + 字标，页头与页脚共用
+  const logo = (cls = '') => `<a class="logo ${cls}" href="index.html" aria-label="${SITE} home"><img src="assets/img/logo-mark.svg" alt=""><span><b>${SITE}</b><small>${COMPANY}</small></span></a>`;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
@@ -47,7 +50,7 @@
           <button class="burger" aria-label="Menu" data-act="menu">${icon.menu}</button>
           <button aria-label="Search" data-act="search">${icon.search}<span class="txt">Search</span></button>
         </div>
-        <a class="logo" href="index.html"><b>DANCHA</b><small>Industry Co., LTD</small></a>
+        ${logo()}
         <div class="tools">
           <a href="contact.html" aria-label="Account">${icon.user}<span class="txt">Contact</span></a>
           <a href="cart.html" aria-label="Cart">${icon.bag}<span class="cart-count">0</span></a>
@@ -67,14 +70,14 @@
     </section>
     <footer class="footer"><div class="wrap">
       <div class="cols">
-        <div><a class="logo" href="index.html" style="text-align:left;display:inline-block"><b style="padding-left:0">DANCHA</b><small>Industry Co., LTD</small></a>
+        <div>${logo('foot')}
           <p style="color:var(--muted);max-width:300px;margin-top:18px">Premium artificial flowers, greenery and home décor, designed to look real and last for years.</p>
           <div class="social"><a href="#">IG</a><a href="#">FB</a><a href="#">PT</a><a href="#">YT</a></div></div>
         <div><h5>Shop</h5><ul>${D.collections.slice(0, 6).map(c => `<li><a href="collection.html?c=${c.key}">${esc(c.title)}</a></li>`).join('')}</ul></div>
         <div><h5>Support</h5><ul><li><a href="faq.html">FAQ &amp; Support</a></li><li><a href="faq.html#shipping">Shipping</a></li><li><a href="faq.html#returns">Returns</a></li><li><a href="contact.html?topic=wholesale">Wholesale / Trade</a></li><li><a href="cart.html">Cart</a></li></ul></div>
         <div><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="about.html#care">Product Care</a></li><li><a href="about.html#sustainability">Sustainability</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       </div>
-      <div class="legal"><span>© ${new Date().getFullYear()} ${BRAND}. All rights reserved.</span><span>Privacy Policy · Terms of Service · Refund Policy</span></div>
+      <div class="legal"><span>© ${new Date().getFullYear()} ${COMPANY} · ${SITE}. All rights reserved.</span><span>Privacy Policy · Terms of Service · Refund Policy</span></div>
     </div></footer>`;
   }
 
@@ -113,7 +116,7 @@
 
       <section class="split"><img loading="lazy" src="${col('cherry-blossoms').banner}" alt="">
         <div class="txt"><div class="eyebrow">Our story</div><h2>Botanicals made to be lived with</h2>
-        <p>${BRAND} designs and manufactures premium artificial flowers, greenery and décor for homes, hospitality and retail spaces. Every stem is shaped and colored by hand to capture the quiet details of nature.</p>
+        <p>${SITE} by ${COMPANY} designs and manufactures premium artificial flowers, greenery and décor for homes, hospitality and retail spaces. Every stem is shaped and colored by hand to capture the quiet details of nature.</p>
         <div><a class="btn ghost" href="about.html">Learn more</a></div></div></section>
 
       ${rail('best-selling', 'Best Sellers', 'Our most-loved stems, chosen again and again.')}
@@ -140,7 +143,7 @@
       if (sort === 'low') list = [...list].sort((a, b) => a.price - b.price);
       if (sort === 'high') list = [...list].sort((a, b) => b.price - a.price);
       if (sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-      document.title = `${c.title} | ${BRAND}`;
+      document.title = `${c.title} | ${SITE}`;
       return `<section class="page-banner"><img src="${c.banner}" alt=""><div><div class="eyebrow" style="color:#fff">Collection</div><h1>${esc(c.title)}</h1><p>${esc(c.desc)}</p></div></section>
       <div class="wrap">
         <div class="toolbar">
@@ -156,7 +159,7 @@
     product() {
       const p = prod(qs('id')) || Object.values(D.products)[0];
       const c = D.collections.find(x => x.items.includes(p.id));
-      document.title = `${p.name} | ${BRAND}`;
+      document.title = `${p.name} | ${SITE}`;
       const sale = p.compare && p.compare > p.price;
       const related = items(c).filter(x => x.id !== p.id).slice(0, 8);
       return `<div class="wrap">
@@ -200,7 +203,7 @@
     about() {
       return `<section class="page-banner"><img src="${col('artificial-plants-stems').banner}" alt=""><div><div class="eyebrow" style="color:#fff">About us</div><h1>Our Story</h1></div></section>
       <div class="wrap"><div class="prose">
-        <p style="font-size:19px;color:var(--ink)">${BRAND} is a designer and manufacturer of premium artificial flowers, greenery and home décor. We believe a home filled with botanicals should be effortless — beautiful every day, in every season.</p>
+        <p style="font-size:19px;color:var(--ink)">${SITE} is the brand of ${COMPANY}, a designer and manufacturer of premium artificial flowers, greenery and home décor. We believe a home filled with botanicals should be effortless — beautiful every day, in every season.</p>
         <h2>What we make</h2><p>From single statement stems to full seasonal collections, our range covers silk and real-touch flowers, everyday greenery, dried and preserved botanicals, wreaths, garlands and the vessels to display them in.</p>
         <h2>Craftsmanship</h2><p>Each design starts from a real specimen. Our team studies leaf veins, petal edges and natural color shifts, then shapes and hand-paints every piece so it reads as real — even up close.</p>
         <h2 id="care">Product care</h2><p>Dust gently with a soft brush or a hair dryer on the cool setting. Keep away from prolonged direct sunlight to preserve color. Bendable wire stems can be reshaped at any time.</p>
@@ -229,7 +232,7 @@
       return `<div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Contact</div>
         <div class="contact-grid">
           <div><h1 style="font-size:52px">Get in touch</h1><p style="color:var(--muted)">Questions about products, orders or our trade program — we usually reply within one business day.</p>
-            <dl><dt>Company</dt><dd>${BRAND}</dd><dt>Email</dt><dd>hello@dancha.example</dd><dt>Phone</dt><dd>+00 000 0000 0000</dd><dt>Hours</dt><dd>Mon – Fri, 9:00 – 18:00</dd></dl></div>
+            <dl><dt>Company</dt><dd>${COMPANY}</dd><dt>Website</dt><dd>${SITE}</dd><dt>Email</dt><dd>hello@dancha.example</dd><dt>Phone</dt><dd>+00 000 0000 0000</dd><dt>Hours</dt><dd>Mon – Fri, 9:00 – 18:00</dd></dl></div>
           <form class="form" data-form="contact">
             <div class="two"><input required placeholder="Name"><input type="email" required placeholder="Email"></div>
             <div class="two"><input placeholder="Company"><select>${opt.map(o => `<option value="${o[0]}" ${o[0] === topic ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>

@@ -11,6 +11,8 @@
     email: '1731884053@qq.com',
     address: "Room 403, Building 2, COFCO Chuangxin R&D Center, Zone 69, Xingdong Community, Xin'an Subdistrict, Bao'an District, Shenzhen, Guangdong, China"
   };
+  // 静态表单邮件转发端点（首次提交需在收件邮箱点击 FormSubmit 激活链接）
+  const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT.email}`;
   // Logo：图形标 + 字标，页头与页脚共用
   const logo = (cls = '') => `<a class="logo ${cls}" href="index.html" aria-label="${SITE} home"><img src="assets/img/logo-mark.svg" alt=""><span><b>${SITE}</b><small>${COMPANY}</small></span></a>`;
   const $ = (s, el = document) => el.querySelector(s);
@@ -201,7 +203,7 @@
       ${related.length ? `<section class="section" style="padding-top:20px"><div class="wrap"><div class="section-head"><h2>You may also like</h2></div><div class="rail">${related.map(card).join('')}</div></div></section>` : ''}`;
     },
     cart() {
-      const rows = Cart.get().map(r => ({ ...r, p: prod(r.id) })).filter(r => r.p);
+      const rows = cartRows();
       const total = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
       return `<div class="wrap" style="padding-bottom:80px">
         <div class="crumbs"><a href="index.html">Home</a> / Cart</div>
@@ -242,6 +244,17 @@
     contact() {
       const topic = qs('topic') || '';
       const opt = [['general', 'General question'], ['wholesale', 'Wholesale / Trade'], ['order', 'Order / Quote'], ['custom', 'Custom production']];
+      const rows = cartRows();
+      const total = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
+      const effectiveTopic = topic || (rows.length ? 'order' : 'general');
+      const cartBox = rows.length ? `<div class="quote-box" data-quote-box>
+        <div class="quote-head"><span>Selected items (${rows.reduce((s, r) => s + r.qty, 0)})</span><a class="link" href="cart.html">Edit cart</a></div>
+        <ul>${rows.map(r => `<li><span>${esc(r.p.name)} × ${r.qty}</span><span>${money(r.p.price * r.qty)}</span></li>`).join('')}</ul>
+        <div class="quote-foot">
+          <label><input type="checkbox" name="include_cart" checked> Attach this list to my enquiry</label>
+          <strong>Subtotal: ${money(total)}</strong>
+        </div>
+      </div>` : '';
       return `<div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Contact</div>
         <div class="contact-grid">
           <div><h1 style="font-size:52px">Get in touch</h1><p style="color:var(--muted)">Questions about products, orders or our trade program — we usually reply within one business day.</p>
@@ -255,14 +268,43 @@
               <dt>Hours</dt><dd>Mon – Fri, 9:00 – 18:00</dd>
             </dl></div>
           <form class="form" data-form="contact">
-            <div class="two"><input required placeholder="Name"><input type="email" required placeholder="Email"></div>
-            <div class="two"><input placeholder="Company"><select>${opt.map(o => `<option value="${o[0]}" ${o[0] === topic ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
-            <textarea required placeholder="Message"></textarea>
+            ${cartBox}
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+            <div class="two"><input name="name" required placeholder="Name"><input name="email" type="email" required placeholder="Email"></div>
+            <div class="two"><input name="phone" placeholder="Phone / WhatsApp (optional)"><input name="company" placeholder="Company (optional)"></div>
+            <select name="topic">${opt.map(o => `<option value="${o[0]}" ${o[0] === effectiveTopic ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
+            <textarea name="message" required placeholder="Message (destination country, target quantity, or any questions)"></textarea>
+            <div class="form-status" data-form-status aria-live="polite"></div>
             <div><button class="btn" type="submit">Send message</button></div>
           </form>
         </div></div>`;
     }
   };
+  function cartRows() {
+    return Cart.get().map(r => ({ ...r, p: prod(r.id) })).filter(r => r.p);
+  }
+  function formatCartLines(rows) {
+    return rows.map((r, idx) => `${idx + 1}. ${r.p.name} × ${r.qty} (${money(r.p.price)} each = ${money(r.p.price * r.qty)})`).join('\n');
+  }
+  async function postForm(payload) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false || data.success === 'false') {
+        throw new Error(data.message || `HTTP ${res.status}`);
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function rail(key, title, sub) {
     const c = col(key);
     return `<section class="section" style="padding-top:20px"><div class="wrap">
@@ -300,9 +342,100 @@
   document.addEventListener('change', e => {
     if (e.target.matches('[data-sort]')) { const u = new URL(location.href); e.target.value ? u.searchParams.set('sort', e.target.value) : u.searchParams.delete('sort'); location.href = u; }
   });
-  document.addEventListener('submit', e => {
-    const f = e.target.dataset.form; if (!f) return;
-    e.preventDefault(); e.target.reset();
-    toast(f === 'newsletter' ? 'Thanks for subscribing!' : 'Message received — we will reply soon.');
+  document.addEventListener('submit', async e => {
+    const form = e.target;
+    const f = form.dataset.form; if (!f) return;
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"], button:not([type])');
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+
+    if (f === 'newsletter') {
+      const email = (form.querySelector('input[type="email"]')?.value || '').trim();
+      try {
+        await postForm({
+          email,
+          source: location.href,
+          _subject: `[${SITE}] Newsletter Subscription`,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false'
+        });
+        form.reset();
+        toast('Thanks for subscribing!');
+      } catch (err) {
+        toast('Could not subscribe right now. Please try again later.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
+      return;
+    }
+
+    // 联系 / 询价表单：自动附带购物车商品清单并发送至企业邮箱
+    const statusEl = form.querySelector('[data-form-status]');
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const email = String(fd.get('email') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const company = String(fd.get('company') || '').trim();
+    const topicSel = form.querySelector('select[name="topic"]');
+    const topicLabel = topicSel ? topicSel.options[topicSel.selectedIndex].text : String(fd.get('topic') || 'General');
+    const message = String(fd.get('message') || '').trim();
+    const honey = String(fd.get('_honey') || '');
+    const includeCart = !!form.querySelector('input[name="include_cart"]')?.checked;
+    const rows = includeCart ? cartRows() : [];
+    const total = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
+
+    const payload = {
+      Name: name,
+      Email: email,
+      Phone: phone || '-',
+      Company: company || '-',
+      Topic: topicLabel,
+      Message: message,
+      _honey: honey,
+      _subject: `[${SITE}] ${topicLabel} from ${name || email}`,
+      _replyto: email,
+      _template: 'table',
+      _captcha: 'false'
+    };
+    if (rows.length) {
+      payload.Order_Items = formatCartLines(rows);
+      payload.Order_Subtotal = money(total);
+    }
+
+    if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }
+    try {
+      await postForm(payload);
+      form.reset();
+      if (rows.length) {
+        Cart.set([]);
+        form.querySelector('[data-quote-box]')?.remove();
+      }
+      if (statusEl) {
+        statusEl.className = 'form-status ok';
+        statusEl.textContent = `Thank you! Your enquiry has been sent to ${CONTACT.email}. We will reply within one business day.`;
+      }
+      toast('Enquiry sent — we will reply soon.');
+    } catch (err) {
+      // 发送失败时不清空表单，并提供 mailto 备用发信兜底
+      const bodyLines = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        phone ? `Phone: ${phone}` : '',
+        company ? `Company: ${company}` : '',
+        `Topic: ${topicLabel}`,
+        rows.length ? `\nOrder Items:\n${formatCartLines(rows)}\nSubtotal: ${money(total)}` : '',
+        `\nMessage:\n${message}`
+      ].filter(Boolean).join('\n');
+      const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(bodyLines)}`;
+      if (statusEl) {
+        statusEl.className = 'form-status err';
+        statusEl.innerHTML = `Could not submit online right now. Please <a class="link" href="${esc(mailto)}">click here to send via email</a> or contact ${esc(CONTACT.email)}.`;
+      }
+      toast('Submission failed — please use the email link below.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
   });
 })();

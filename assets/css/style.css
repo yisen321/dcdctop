@@ -187,6 +187,18 @@ select{border:1px solid var(--line);background:#fff;padding:9px 12px;font:inheri
 .contact-grid dd{margin:6px 0 0;font-size:16px}
 .contact-grid dd a{border-bottom:1px solid var(--line);padding-bottom:1px}
 .contact-grid dd a:hover{border-color:var(--ink)}
+.quote-box{border:1px solid var(--line);background:#fff;padding:16px 18px;font-size:14px}
+.quote-head,.quote-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.quote-head{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.quote-box ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.quote-box li{display:flex;justify-content:space-between;gap:16px;color:#5d594f}
+.quote-foot{padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.quote-foot label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);cursor:pointer}
+.quote-foot input[type="checkbox"]{width:auto;margin:0;padding:0}
+.form-status{font-size:13.5px;line-height:1.5}
+.form-status.ok{color:var(--sage-dark);background:#eef2ea;border:1px solid #d5dfd0;padding:12px 14px}
+.form-status.err{color:#8a3324;background:#fbf0ee;border:1px solid #ecd1cc;padding:12px 14px}
+.form button:disabled{opacity:.6;cursor:wait}
 
 /* 提示条 */
 .toast{position:fixed;right:24px;bottom:24px;z-index:99;background:var(--ink);color:#fff;padding:14px 20px;font-size:14px;transform:translateY(120%);opacity:0;transition:.35s}

@@ -8,8 +8,8 @@
 | index.html | 首页：轮播、分类入口、商品横滑、品牌故事、订阅 |
 | collection.html?c=分类key | 分类列表，支持排序；`?q=关键词` 为搜索结果 |
 | product.html?id=商品id | 商品详情：图集、数量、加入购物车、相关推荐 |
-| cart.html | 购物车（localStorage，仅演示）→ 询价 |
-| about.html / faq.html / contact.html | 关于我们 / 常见问题 / 联系我们（表单仅前端提示） |
+| cart.html | 购物车（localStorage）→ 询价（自动带入联系页表单） |
+| about.html / faq.html / contact.html | 关于我们 / 常见问题 / 联系我们（通过 FormSubmit 直发至 `1731884053@qq.com`） |
 
 ## 目录
 - assets/css/style.css 全站样式
@@ -21,4 +21,4 @@
 - 商品图 / 分类横幅：改 assets/js/data.js 里的 images、banner 路径
 - 首页轮播图：改 assets/js/app.js 中 `slides` 的 img 路径
 替换完把 assets/img 里不用的旧图删掉。
-联系信息已配置在 assets/js/app.js 的 `CONTACT` 常量中（页脚与联系页共用）。
+联系信息与表单转发已配置在 assets/js/app.js（`CONTACT` / `FORM_ENDPOINT`），首次提交表单需在 `1731884053@qq.com` 邮箱中点击 FormSubmit 激活邮件确认。

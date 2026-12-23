@@ -35,6 +35,46 @@
     let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
   }
+  // 居中结果弹窗（用于询盘、联系、订阅提交后的强提示反馈）
+  function closeModal() {
+    const m = $('.modal-mask');
+    if (!m) return;
+    m.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  function showModal({ type = 'ok', title = '', desc = '', meta = '', primaryText = 'OK', primaryHref = '', secondaryText = '' }) {
+    let m = $('.modal-mask');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modal-mask';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      document.body.appendChild(m);
+      m.addEventListener('click', e => {
+        if (e.target === m || e.target.closest('[data-modal-close]')) closeModal();
+      });
+    }
+    const svg = type === 'ok'
+      ? '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor"/></svg>';
+    const primaryBtn = primaryHref
+      ? `<a class="btn" href="${esc(primaryHref)}">${esc(primaryText)}</a>`
+      : `<button class="btn" type="button" data-modal-close>${esc(primaryText)}</button>`;
+    const secondaryBtn = secondaryText
+      ? `<button class="btn ghost" type="button" data-modal-close>${esc(secondaryText)}</button>`
+      : '';
+    m.innerHTML = `<div class="modal-card">
+      <button class="modal-x" type="button" aria-label="Close" data-modal-close>&times;</button>
+      <div class="modal-ico ${type === 'err' ? 'err' : 'ok'}">${svg}</div>
+      <h3>${esc(title)}</h3>
+      <p class="modal-desc">${esc(desc)}</p>
+      ${meta ? `<div class="modal-meta">${meta}</div>` : ''}
+      <div class="modal-actions">${primaryBtn}${secondaryBtn}</div>
+    </div>`;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => m.classList.add('on'));
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   /* ---------- 头部 / 页脚 ---------- */
   const icon = {
@@ -362,9 +402,22 @@
           _captcha: 'false'
         });
         form.reset();
-        toast('Thanks for subscribing!');
+        showModal({
+          type: 'ok',
+          title: 'Subscribed',
+          desc: 'Thank you for joining our mailing list. New arrivals and seasonal offers will be sent to your inbox.',
+          meta: `<div><span>Email</span><strong>${esc(email)}</strong></div>`,
+          primaryText: 'Done'
+        });
       } catch (err) {
-        toast('Could not subscribe right now. Please try again later.');
+        showModal({
+          type: 'err',
+          title: 'Subscription Failed',
+          desc: `We could not process your subscription right now. Please try again later or email us at ${CONTACT.email}.`,
+          primaryText: 'Send via Email',
+          primaryHref: `mailto:${CONTACT.email}?subject=${encodeURIComponent(`[${SITE}] Newsletter Subscription`)}&body=${encodeURIComponent(`Please add ${email} to your mailing list.`)}`,
+          secondaryText: 'Close'
+        });
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = origText; }
       }
@@ -408,17 +461,28 @@
     try {
       await postForm(payload);
       form.reset();
+      const qtyTotal = rows.reduce((s, r) => s + r.qty, 0);
       if (rows.length) {
         Cart.set([]);
         form.querySelector('[data-quote-box]')?.remove();
       }
-      if (statusEl) {
-        statusEl.className = 'form-status ok';
-        statusEl.textContent = `Thank you! Your enquiry has been sent to ${CONTACT.email}. We will reply within one business day.`;
-      }
-      toast('Enquiry sent — we will reply soon.');
+      if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }
+      const metaRows = [
+        `<div><span>Recipient</span><strong>${esc(CONTACT.email)}</strong></div>`,
+        `<div><span>Topic</span><strong>${esc(topicLabel)}</strong></div>`,
+        rows.length ? `<div><span>Items</span><strong>${qtyTotal} pcs · ${esc(money(total))}</strong></div>` : ''
+      ].filter(Boolean).join('');
+      showModal({
+        type: 'ok',
+        title: rows.length ? 'Quote Request Sent' : 'Message Sent',
+        desc: `Thank you${name ? `, ${name}` : ''}! We have received your enquiry and will reply to ${email} within one business day.`,
+        meta: metaRows,
+        primaryText: 'Continue Shopping',
+        primaryHref: 'collection.html?c=best-selling',
+        secondaryText: 'Close'
+      });
     } catch (err) {
-      // 发送失败时不清空表单，并提供 mailto 备用发信兜底
+      // 发送失败时不清空表单，弹出居中提示并提供 mailto 备用发信兜底
       const bodyLines = [
         `Name: ${name}`,
         `Email: ${email}`,
@@ -433,7 +497,14 @@
         statusEl.className = 'form-status err';
         statusEl.innerHTML = `Could not submit online right now. Please <a class="link" href="${esc(mailto)}">click here to send via email</a> or contact ${esc(CONTACT.email)}.`;
       }
-      toast('Submission failed — please use the email link below.');
+      showModal({
+        type: 'err',
+        title: 'Unable to Send Online',
+        desc: `We could not deliver your message automatically right now. Your inputs have been kept — you can send them directly via email to ${CONTACT.email}.`,
+        primaryText: 'Send via Email',
+        primaryHref: mailto,
+        secondaryText: 'Close'
+      });
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = origText; }
     }

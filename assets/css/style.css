@@ -200,9 +200,27 @@ select{border:1px solid var(--line);background:#fff;padding:9px 12px;font:inheri
 .form-status.err{color:#8a3324;background:#fbf0ee;border:1px solid #ecd1cc;padding:12px 14px}
 .form button:disabled{opacity:.6;cursor:wait}
 
-/* 提示条 */
+/* 提示条与居中弹窗 */
 .toast{position:fixed;right:24px;bottom:24px;z-index:99;background:var(--ink);color:#fff;padding:14px 20px;font-size:14px;transform:translateY(120%);opacity:0;transition:.35s}
 .toast.on{transform:none;opacity:1}
+.modal-mask{position:fixed;inset:0;z-index:120;background:rgba(43,42,38,.48);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-mask.on{opacity:1;pointer-events:auto}
+.modal-card{position:relative;width:100%;max-width:460px;background:var(--paper);border:1px solid var(--line);padding:40px 34px 34px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.18);transform:translateY(12px) scale(.98);transition:transform .25s}
+.modal-mask.on .modal-card{transform:none}
+.modal-x{position:absolute;top:14px;right:16px;background:none;border:0;font-size:24px;line-height:1;color:var(--muted);padding:4px 8px}
+.modal-x:hover{color:var(--ink)}
+.modal-ico{width:56px;height:56px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.modal-ico svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modal-ico.ok{background:#eef2ea;color:var(--sage-dark)}
+.modal-ico.err{background:#fbf0ee;color:#9b3b2b}
+.modal-card h3{font-size:34px;line-height:1.15;margin-bottom:10px}
+.modal-desc{margin:0;color:#5d594f;font-size:14.5px;line-height:1.65}
+.modal-meta{margin:20px 0 0;padding:14px 16px;background:var(--bg);border:1px solid var(--line);text-align:left;display:grid;gap:8px;font-size:13.5px}
+.modal-meta div{display:flex;justify-content:space-between;gap:14px}
+.modal-meta span{color:var(--muted)}
+.modal-meta strong{font-weight:500;color:var(--ink);text-align:right;word-break:break-all}
+.modal-actions{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.modal-actions .btn{min-width:130px;text-align:center}
 .empty{text-align:center;padding:80px 0;color:var(--muted)}
 
 /* 响应式 */
@@ -229,4 +247,5 @@ select{border:1px solid var(--line);background:#fff;padding:9px 12px;font:inheri
   .logo small{display:none}
   .two{grid-template-columns:1fr}
   .cart-row{grid-template-columns:72px 1fr;}
+  .modal-card{padding:32px 22px 26px}
 }

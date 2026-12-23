@@ -235,7 +235,7 @@
             <div class="acc">
               <details open><summary>Details</summary><p>${esc(p.desc)}</p></details>
               <details><summary>Shipping &amp; Returns</summary><p>Orders ship within 1–3 business days. Unused items may be returned within 30 days of delivery. See our <a class="link" href="faq.html#returns">FAQ</a>.</p></details>
-              <details><summary>Wholesale</summary><p>Ordering for a store, hotel or event? <a class="link" href="contact.html?topic=wholesale">Contact our trade team</a> for volume pricing.</p></details>
+              <details><summary>Wholesale</summary><p>Ordering for a store, hotel or event? <a class="link" href="contact.html?topic=wholesale&amp;items=${encodeURIComponent(p.id + ':1')}">Contact our trade team</a> for volume pricing.</p></details>
             </div>
           </div>
         </div>
@@ -251,7 +251,7 @@
         ${rows.length ? rows.map(r => `<div class="cart-row"><a href="product.html?id=${encodeURIComponent(r.id)}"><img src="${r.p.images[0]}" alt=""></a>
           <div><a href="product.html?id=${encodeURIComponent(r.id)}">${esc(r.p.name)}</a><div style="color:var(--muted);font-size:13px">${money(r.p.price)} × ${r.qty}</div></div>
           <div>${money(r.p.price * r.qty)}</div><button class="rm" data-rm="${esc(r.id)}">Remove</button></div>`).join('') +
-          `<div class="cart-sum"><div class="eyebrow">Subtotal</div><div class="total">${money(total)}</div><p style="color:var(--muted);font-size:13px">Shipping &amp; taxes calculated at checkout.</p><a class="btn" href="contact.html?topic=order">Request a quote</a></div>`
+          `<div class="cart-sum"><div class="eyebrow">Subtotal</div><div class="total">${money(total)}</div><p style="color:var(--muted);font-size:13px">Shipping &amp; taxes calculated at checkout.</p><a class="btn" href="contact.html?topic=order&amp;items=${encodeURIComponent(encodeItems(rows))}">Request a quote</a></div>`
           : `<div class="empty"><p>Your cart is empty.</p><a class="btn" href="collection.html?c=best-selling">Continue shopping</a></div>`}
       </div>`;
     },
@@ -284,7 +284,7 @@
     contact() {
       const topic = qs('topic') || '';
       const opt = [['general', 'General question'], ['wholesale', 'Wholesale / Trade'], ['order', 'Order / Quote'], ['custom', 'Custom production']];
-      const rows = cartRows();
+      const rows = quoteRows();
       const total = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
       const effectiveTopic = topic || (rows.length ? 'order' : 'general');
       const cartBox = rows.length ? `<div class="quote-box" data-quote-box>
@@ -294,7 +294,7 @@
           <label><input type="checkbox" name="include_cart" checked> Attach this list to my enquiry</label>
           <strong>Subtotal: ${money(total)}</strong>
         </div>
-      </div>` : '';
+      </div>` : (effectiveTopic === 'order' ? `<div class="quote-empty">No products attached yet — add items to your cart first to include a product list automatically. <a class="link" href="collection.html?c=best-selling">Browse products</a></div>` : '');
       return `<div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Contact</div>
         <div class="contact-grid">
           <div><h1 style="font-size:52px">Get in touch</h1><p style="color:var(--muted)">Questions about products, orders or our trade program — we usually reply within one business day.</p>
@@ -323,8 +323,23 @@
   function cartRows() {
     return Cart.get().map(r => ({ ...r, p: prod(r.id) })).filter(r => r.p);
   }
+  function encodeItems(rows) {
+    return rows.map(r => `${r.id}:${r.qty}`).join(',');
+  }
+  // 优先读取本地购物车；若跨域名跳转导致本地为空，则从 URL items 参数还原商品清单
+  function quoteRows() {
+    const local = cartRows();
+    if (local.length) return local;
+    const raw = (qs('items') || '').trim();
+    if (!raw) return [];
+    return raw.split(',').map(seg => {
+      const [id, q] = seg.split(':');
+      const p = prod(id);
+      return p ? { id, qty: Math.max(1, parseInt(q, 10) || 1), p } : null;
+    }).filter(Boolean);
+  }
   function formatCartLines(rows) {
-    return rows.map((r, idx) => `${idx + 1}. ${r.p.name} × ${r.qty} (${money(r.p.price)} each = ${money(r.p.price * r.qty)})`).join('\n');
+    return rows.map((r, idx) => `${idx + 1}. ${r.p.name} [ID: ${r.id}] × ${r.qty} (${money(r.p.price)} each = ${money(r.p.price * r.qty)})`).join('\n');
   }
   async function postForm(payload) {
     const ctrl = new AbortController();
@@ -436,7 +451,7 @@
     const message = String(fd.get('message') || '').trim();
     const honey = String(fd.get('_honey') || '');
     const includeCart = !!form.querySelector('input[name="include_cart"]')?.checked;
-    const rows = includeCart ? cartRows() : [];
+    const rows = includeCart ? quoteRows() : [];
     const total = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
 
     const payload = {
@@ -453,8 +468,8 @@
       _captcha: 'false'
     };
     if (rows.length) {
-      payload.Order_Items = formatCartLines(rows);
-      payload.Order_Subtotal = money(total);
+      payload['Order Items'] = formatCartLines(rows);
+      payload['Order Subtotal'] = money(total);
     }
 
     if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }

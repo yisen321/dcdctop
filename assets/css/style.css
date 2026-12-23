@@ -195,6 +195,8 @@ select{border:1px solid var(--line);background:#fff;padding:9px 12px;font:inheri
 .quote-foot{padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
 .quote-foot label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);cursor:pointer}
 .quote-foot input[type="checkbox"]{width:auto;margin:0;padding:0}
+.quote-empty{border:1px dashed var(--line);background:rgba(255,255,255,.7);padding:12px 14px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.quote-empty .link{margin-left:8px;color:var(--ink)}
 .form-status{font-size:13.5px;line-height:1.5}
 .form-status.ok{color:var(--sage-dark);background:#eef2ea;border:1px solid #d5dfd0;padding:12px 14px}
 .form-status.err{color:#8a3324;background:#fbf0ee;border:1px solid #ecd1cc;padding:12px 14px}

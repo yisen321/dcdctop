@@ -3,6 +3,14 @@
   const D = window.SITE_DATA;
   const SITE = 'dcdctop';                      // 网站对外名称
   const COMPANY = 'Dancha Industry Co., LTD';  // 公司主体（版权、关于、联系）
+  // 联系信息（页脚与联系页共用）
+  const CONTACT = {
+    person: 'Ms. Zhang',
+    phone: '+86 158 1558 2883',
+    phoneHref: 'tel:+8615815582883',
+    email: '1731884053@qq.com',
+    address: "Room 403, Building 2, COFCO Chuangxin R&D Center, Zone 69, Xingdong Community, Xin'an Subdistrict, Bao'an District, Shenzhen, Guangdong, China"
+  };
   // Logo：图形标 + 字标，页头与页脚共用
   const logo = (cls = '') => `<a class="logo ${cls}" href="index.html" aria-label="${SITE} home"><img src="assets/img/logo-mark.svg" alt=""><span><b>${SITE}</b><small>${COMPANY}</small></span></a>`;
   const $ = (s, el = document) => el.querySelector(s);
@@ -72,6 +80,11 @@
       <div class="cols">
         <div>${logo('foot')}
           <p style="color:var(--muted);max-width:300px;margin-top:18px">Premium artificial flowers, greenery and home décor, designed to look real and last for years.</p>
+          <div class="foot-contact">
+            <div>${esc(CONTACT.person)} · <a href="${CONTACT.phoneHref}">${esc(CONTACT.phone)}</a></div>
+            <div><a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></div>
+            <div>${esc(CONTACT.address)}</div>
+          </div>
           <div class="social"><a href="#">IG</a><a href="#">FB</a><a href="#">PT</a><a href="#">YT</a></div></div>
         <div><h5>Shop</h5><ul>${D.collections.slice(0, 6).map(c => `<li><a href="collection.html?c=${c.key}">${esc(c.title)}</a></li>`).join('')}</ul></div>
         <div><h5>Support</h5><ul><li><a href="faq.html">FAQ &amp; Support</a></li><li><a href="faq.html#shipping">Shipping</a></li><li><a href="faq.html#returns">Returns</a></li><li><a href="contact.html?topic=wholesale">Wholesale / Trade</a></li><li><a href="cart.html">Cart</a></li></ul></div>
@@ -232,7 +245,15 @@
       return `<div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Contact</div>
         <div class="contact-grid">
           <div><h1 style="font-size:52px">Get in touch</h1><p style="color:var(--muted)">Questions about products, orders or our trade program — we usually reply within one business day.</p>
-            <dl><dt>Company</dt><dd>${COMPANY}</dd><dt>Website</dt><dd>${SITE}</dd><dt>Email</dt><dd>hello@dancha.example</dd><dt>Phone</dt><dd>+00 000 0000 0000</dd><dt>Hours</dt><dd>Mon – Fri, 9:00 – 18:00</dd></dl></div>
+            <dl>
+              <dt>Company</dt><dd>${esc(COMPANY)}</dd>
+              <dt>Website</dt><dd>${esc(SITE)}</dd>
+              <dt>Contact</dt><dd>${esc(CONTACT.person)}</dd>
+              <dt>Phone</dt><dd><a href="${CONTACT.phoneHref}">${esc(CONTACT.phone)}</a></dd>
+              <dt>Email</dt><dd><a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></dd>
+              <dt>Address</dt><dd>${esc(CONTACT.address)}</dd>
+              <dt>Hours</dt><dd>Mon – Fri, 9:00 – 18:00</dd>
+            </dl></div>
           <form class="form" data-form="contact">
             <div class="two"><input required placeholder="Name"><input type="email" required placeholder="Email"></div>
             <div class="two"><input placeholder="Company"><select>${opt.map(o => `<option value="${o[0]}" ${o[0] === topic ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>

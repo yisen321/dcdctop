@@ -21,4 +21,4 @@
 - 商品图 / 分类横幅：改 assets/js/data.js 里的 images、banner 路径
 - 首页轮播图：改 assets/js/app.js 中 `slides` 的 img 路径
 替换完把 assets/img 里不用的旧图删掉。
-联系方式为占位（hello@dancha.example）。
+联系信息已配置在 assets/js/app.js 的 `CONTACT` 常量中（页脚与联系页共用）。

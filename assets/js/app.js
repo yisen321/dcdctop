@@ -14,7 +14,7 @@
   // 静态表单邮件转发端点（首次提交需在收件邮箱点击 FormSubmit 激活链接）
   const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT.email}`;
   // Logo：图形标 + 字标，页头与页脚共用
-  const logo = (cls = '') => `<a class="logo ${cls}" href="index.html" aria-label="${SITE} home"><img src="assets/img/logo-mark.svg" alt=""><span><b>${SITE}</b><small>${COMPANY}</small></span></a>`;
+  const logo = (cls = '') => `<a class="logo ${cls}" href="index.html" aria-label="${SITE} home"><img src="assets/img/logo-mark.png?v=20261223b" alt=""><span><b>${SITE}</b><small>${COMPANY}</small></span></a>`;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
